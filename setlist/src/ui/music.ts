@@ -1,17 +1,21 @@
-// Generative lo-fi jazz. Every section and every disc has its own tune, written in
-// content.ts as chord changes plus a feel (groove), a lead instrument and a tempo.
-// Everything is synthesized, so there is nothing to license.
+// Generative lo-fi jazz for the preview, about, skills and contact sections, written in
+// content.ts as chord changes plus a feel (groove), a lead instrument and a tempo. The other
+// sections and every disc are pieces for the synth (synth.ts); the Stage at the bottom puts
+// on whichever is wanted. Everything is synthesized, so there is nothing to license.
 //
 // Grooves: swing, boom-bap, bossa, ballad and ambient, each with its own drums, bass line
 // and comping. The lead plays a two-bar motif generated from the tune's id, then a
 // variation, an answer and a rest, so tunes sound composed rather than rolled.
 
 import type { Tune } from '../content';
+import { Synth, type Piece, type PieceSong } from './synth';
 
 export type Feel = 'swing' | 'boombap' | 'bossa' | 'ballad' | 'ambient';
 export type Lead = 'vibes' | 'horn' | 'flute' | 'keys';
 
-export interface Song {
+export type Song = JazzSong | PieceSong;
+
+export interface JazzSong {
   readonly id: string;
   readonly title: string;
   readonly bpm: number;
@@ -108,11 +112,11 @@ function rng(seed: number) {
 
 const songs = new Map<string, Song>();
 
-/** Builds (once) the playable song for a tune written in content.ts. */
-export function songFrom(id: string, tune: Tune): Song {
+/** Builds (once) the playable song for a jazz tune or a synth piece. */
+export function songFrom(id: string, tune: Tune | Piece): Song {
   let song = songs.get(id);
   if (!song) {
-    song = {
+    song = 'parts' in tune ? { id, title: tune.title, piece: tune } : {
       id,
       title: tune.title,
       bpm: tune.bpm,
@@ -155,12 +159,12 @@ function makeMotif(rand: () => number, density: number) {
   return motif;
 }
 
-export class JazzBand {
+class JazzBand {
   private readonly out: GainNode;
   private readonly tone: BiquadFilterNode;
   private readonly crackleGain: GainNode;
   private timer = 0;
-  private song?: Song;
+  private song?: JazzSong;
   private rand = Math.random;
   private next = 0;
   private step = 0;
@@ -192,7 +196,7 @@ export class JazzBand {
     return this.song;
   }
 
-  play(song: Song) {
+  play(song: JazzSong) {
     if (this.song?.id === song.id) return;
     const t = this.ctx.currentTime;
     const switching = !!this.song;
@@ -357,7 +361,7 @@ export class JazzBand {
     }
   }
 
-  private melody(song: Song, t: number, bar: number, inBar: number, chord: Chord, eighth: number) {
+  private melody(song: JazzSong, t: number, bar: number, inBar: number, chord: Chord, eighth: number) {
     // Eight-bar plan: motif, motif varied, answer, rest. The first two bars are an intro.
     if (bar < 2) return;
     const phrase = Math.floor((bar - 2) / 2) % 4;
@@ -648,5 +652,40 @@ export class JazzBand {
     src.connect(hp).connect(this.crackleGain);
     src.start();
     this.crackle = src;
+  }
+}
+
+/** Puts on whichever act a song is for, and clears the other one off. */
+export class Stage {
+  private readonly band: JazzBand;
+  private readonly synth: Synth;
+  private song?: Song;
+
+  constructor(ctx: AudioContext, destination: AudioNode, noise: AudioBuffer) {
+    this.band = new JazzBand(ctx, destination, noise);
+    this.synth = new Synth(ctx, destination, noise);
+  }
+
+  get playing() {
+    return this.song;
+  }
+
+  play(song: Song) {
+    if (this.song?.id === song.id) return;
+    const fresh = !this.song;
+    this.song = song;
+    if ('piece' in song) {
+      this.band.stop();
+      this.synth.play(song, fresh);
+    } else {
+      this.synth.stop();
+      this.band.play(song);
+    }
+  }
+
+  stop() {
+    this.song = undefined;
+    this.band.stop();
+    this.synth.stop();
   }
 }

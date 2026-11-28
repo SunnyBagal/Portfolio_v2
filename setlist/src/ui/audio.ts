@@ -1,11 +1,11 @@
-// All sound is synthesized with Web Audio: a generative jazz tune for whichever disc is
-// playing (see music.ts) and a filtered-noise hiss for the spray can.
+// All sound is synthesized with Web Audio: a tune for whichever section or disc is playing
+// (see music.ts and synth.ts) and a filtered-noise hiss for the spray can.
 //
 // Several things can want to play at once: the section you're in has a background tune,
 // and discs (the turntable, a pulled record, a hovered card) play over it. Higher priority
 // wins, then the most recent request; when it lets go, the next one takes over.
 
-import { JazzBand, type Song } from './music';
+import { Stage, type Song } from './music';
 
 type Listener<T> = (value: T) => void;
 
@@ -15,7 +15,7 @@ class Sound {
   private ctx?: AudioContext;
   private master?: GainNode;
   private noise?: AudioBuffer;
-  private band?: JazzBand;
+  private stage?: Stage;
   private requests: { source: string; song: Song; priority: number }[] = [];
   private hiss?: { src: AudioBufferSourceNode; gain: GainNode };
   private onToggle: Listener<boolean>[] = [];
@@ -99,14 +99,14 @@ class Sound {
         }
       }
     }
-    if (!this.band) {
+    if (!this.stage) {
       for (const fn of this.onSongChange) fn(undefined);
       return;
     }
-    const before = this.band.playing;
-    if (top) this.band.play(top);
-    else this.band.stop();
-    if (before !== this.band.playing) for (const fn of this.onSongChange) fn(this.band.playing);
+    const before = this.stage.playing;
+    if (top) this.stage.play(top);
+    else this.stage.stop();
+    if (before !== this.stage.playing) for (const fn of this.onSongChange) fn(this.stage.playing);
   }
 
   private ensure() {
@@ -122,7 +122,7 @@ class Sound {
     this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
     const data = this.noise.getChannelData(0);
     for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-    this.band = new JazzBand(this.ctx, this.master, this.noise);
+    this.stage = new Stage(this.ctx, this.master, this.noise);
   }
 }
 

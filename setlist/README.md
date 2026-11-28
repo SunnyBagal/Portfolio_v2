@@ -33,9 +33,18 @@ Also: sticky stacked sections (each one slides over the last), the "Now playing"
 
 ## Music
 
-Every section and every disc has its own lo-fi jazz tune, 27 in all: 8 section backgrounds, 6 turntable tracks, 3 project polaroids, 7 crate records and 3 singles. Each tune is written in [`src/content.ts`](src/content.ts), next to the card it belongs to, as chord changes plus a tempo, a groove (swing, boom-bap, bossa, ballad or ambient) and a lead (vibes, muted horn, flute or keys). Each one is picked to match its subject: a minor detective swing for TraceHound, a floating ambient piece for the ML research, a rainy boom-bap for the job hunt, a chatty bossa for "Keep talking".
+27 tunes, all synthesized live with Web Audio; nothing is sampled or licensed.
 
-The band in [`src/ui/music.ts`](src/ui/music.ts) plays them live: Rhodes-style electric piano, upright bass, drums per groove, a lead that states a motif, varies it, answers it and rests, and vinyl crackle. Nothing is sampled or licensed.
+Trajectory, Portfolio, Education and Stories are meant to sound nothing like each other, and neither are the discs inside them. Those 23 pieces are in [`src/tunes.ts`](src/tunes.ts), one genre each, and no instrument or drum is used by more than one of them:
+
+| | Background | Discs |
+| --- | --- | --- |
+| Trajectory | Funk break | Marching band, chiptune, choir, bluegrass, glitch, drum and bass |
+| Portfolio | Grime | Minimalist marimbas, theremin waltz, surf guitar |
+| Education | Dub reggae | Pipe organ, salsa, acid house, koto and shakuhachi, industrial metal, gamelan, Irish jig |
+| Stories | Music box | Tango, cinematic taiko, bhangra |
+
+They're played by a step sequencer in [`src/ui/synth.ts`](src/ui/synth.ts), which explains the pattern notation. The preview, about, skills and contact sections keep the generative lo-fi jazz band in [`src/ui/music.ts`](src/ui/music.ts), written in `src/content.ts` as chord changes plus a tempo, a groove and a lead.
 
 - **Sections:** each section's tune fades in once you settle on it.
 - **Turntable:** plays the selected track while it spins and the deck is on screen.
