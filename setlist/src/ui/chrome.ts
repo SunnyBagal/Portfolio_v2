@@ -5,6 +5,7 @@ import { nav, person, sectionTunes } from '../content';
 import { sound } from './audio';
 import { h, icon, reducedMotion } from './dom';
 import { songFrom } from './music';
+import type { StoryChange } from '../sections/stories';
 
 // Elements that care whether they can actually be seen. IntersectionObserver can't tell,
 // because a section buried under the sticky stack still "intersects" the viewport.
@@ -59,10 +60,18 @@ export function nowPlaying() {
   // Shows the section you're in, or the tune when a disc is spinning.
   let section = 'The Preview';
   let tune: string | undefined;
+  let story: string | undefined;
   const render = () => {
-    name.textContent = tune ? `♪ ${tune}` : section;
-    el.classList.toggle('tune', !!tune);
+    name.textContent = story ?? (tune ? `♪ ${tune}` : section);
+    el.classList.toggle('tune', !!(story ?? tune));
   };
+  // An open story takes the pill over, and takes it along: a modal covers everything outside it.
+  document.addEventListener('story', (e) => {
+    const { title, dialog } = (e as CustomEvent<StoryChange>).detail;
+    story = title;
+    (title ? dialog : document.body).append(el);
+    render();
+  });
   sound.onSong((song) => {
     tune = song?.title;
     render();
@@ -102,17 +111,28 @@ export function wireChrome(sections: HTMLElement[], links: HTMLAnchorElement[], 
   const go = (id: string, smooth: boolean) => {
     const target = sections.find((s) => s.id === id);
     if (!target) return false;
-    scrollTo({ top: flowTop(target), behavior: smooth && !reducedMotion() ? 'smooth' : 'auto' });
+    scrollTo({ top: flowTop(target), behavior: smooth && !reducedMotion() ? 'smooth' : 'instant' });
+    return true;
+  };
+  const goToHash = (hash: string, smooth: boolean) => {
+    const id = hash.slice(1);
+    if (!id.startsWith('story-')) return go(id, smooth);
+    go('stories', false);
+    document.dispatchEvent(new CustomEvent('open-story', { detail: id.slice('story-'.length) }));
     return true;
   };
   document.addEventListener('click', (e) => {
     const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
-    if (a && go(a.hash.slice(1), true)) {
-      e.preventDefault();
-      history.replaceState(null, '', a.hash);
-    }
+    if (!a) return;
+    const story = a.hash.startsWith('#story-');
+    // A story link inside the section you're already reading shouldn't move the page under you.
+    if (story && a.closest('#stories')) document.dispatchEvent(new CustomEvent('open-story', { detail: a.hash.slice('#story-'.length) }));
+    else if (!goToHash(a.hash, true)) return;
+    e.preventDefault();
+    if (!story) history.replaceState(null, '', a.hash);
   });
-  if (location.hash) requestAnimationFrame(() => go(location.hash.slice(1), false));
+  if (location.hash) requestAnimationFrame(() => goToHash(location.hash, false));
+  addEventListener('hashchange', () => goToHash(location.hash, false));
 
   // One overlay per section, faded as the next section slides over it.
   const dims = sections.map((s) => s.appendChild(h('div.dim', { 'aria-hidden': 'true' })));

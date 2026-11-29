@@ -1,12 +1,9 @@
-// All copy for the Setlist portfolio lives here. Swap in real text freely;
-// anything wrapped in PLACEHOLDER() renders with a dashed underline on screen.
+// All copy for the Setlist portfolio lives here. Lines still to be written are TODO comments,
+// so nothing unfinished reaches the page.
 
 import { projectPieces, recordPieces, sectionPieces, singlePieces, trackPieces } from './tunes';
 import type { Piece } from './ui/synth';
 
-export interface Placeholder {
-  readonly placeholder: string;
-}
 export interface Link {
   readonly href: string;
   readonly text: string;
@@ -14,11 +11,10 @@ export interface Link {
 export interface Strong {
   readonly strong: string;
 }
-export type Inline = string | Placeholder | Link | Strong;
+export type Inline = string | Link | Strong;
 /** A paragraph or fact: plain text, or a run of inline pieces. */
 export type Rich = string | readonly Inline[];
 
-export const PLACEHOLDER = (what: string): Placeholder => ({ placeholder: what });
 const link = (href: string, text: string): Link => ({ href, text });
 const b = (strong: string): Strong => ({ strong });
 
@@ -51,9 +47,9 @@ export const person = {
   github: 'https://github.com/SunnyBagal',
   githubLabel: 'github.com/SunnyBagal',
   location: 'Navi Mumbai',
-  /** To publish: put a PDF without the phone number at public/Sunny_Bagal_Resume.pdf, then set showResume. */
+  /** In public/. Set showResume to false to hide both Resume buttons; delete the file too to take it offline. */
   resume: '/Sunny_Bagal_Resume.pdf',
-  showResume: false,
+  showResume: true,
 };
 
 /** Each section's background tune, matched to what the section is about. */
@@ -80,37 +76,57 @@ export const nav = [
   { id: 'contact', label: 'Contact' },
 ] as const;
 
+export interface HeroSticker {
+  readonly text: string;
+  readonly hue: Hue;
+  readonly font: 'marker' | 'display' | 'mono';
+  readonly x: string;
+  readonly y: string;
+  readonly r: number;
+  readonly wideOnly?: boolean;
+  readonly href?: string;
+  /** Placed against the polaroid instead of the whole hero, so it follows it on small screens. */
+  readonly onPolaroid?: boolean;
+}
+
+/** Spare text for the first lime sticker. */
+export const ALT_STICKER_TEXT = 'I BENCHMARK MY OWN WORK, BLIND';
+
 export const hero = {
-  greeting: 'HEY YO',
-  callMe: 'they call me',
+  greeting: 'HELLO',
+  callMe: 'my name is',
   title: ['Backend engineer', 'who goes', 'one level down'] as const,
-  tags: ['Raw WebSockets', 'RAG', 'Canvas 2D', 'Drizzle'],
+  tags: ['Raw WebSockets', 'pgvector', 'BullMQ', 'Drizzle', 'AI code review'],
   intro:
-    'B.Tech Computer Engineering at NMIMS Navi Mumbai, class of 2026. I reach for the layer under the abstraction: raw ws over Socket.IO, Drizzle over Prisma, my own RAG over LangChain. If your problem lives one level down, let’s build the set together.',
-  /** Drop a photo at public/sunny.jpg and it replaces the placeholder art. */
+    '2026 Computer Engineering grad, NMIMS Navi Mumbai. I reach for the layer under the abstraction: raw ws over Socket.IO, my own RAG over LangChain, raw Canvas 2D over a drawing library. Most recently I built TraceHound, an AI PR reviewer, tested it blind against Greptile and CodeRabbit on 20 real bugs, and published the result, loss included. If your problem lives one level down, let’s build it.',
+  story: { text: 'Read the TraceHound story', href: '#story-tracehound' },
+  /** Drop a photo at public/sunny.jpg and it replaces the stand-in art. */
   photo: '/sunny.jpg',
   stickers: [
     { text: 'SUNNY', hue: 'paper', font: 'marker', x: '-2%', y: '6%', r: -6 },
-    { text: '4 ENGINEERS LED', hue: 'lime', font: 'display', x: '47%', y: '12%', r: -5, wideOnly: true },
-    { text: 'OPEN TO BANGALORE', hue: 'cyan', font: 'display', x: '88%', y: '8%', r: 6, wideOnly: true },
-    { text: 'LET’S BUILD ONE LEVEL DOWN', hue: 'pink', font: 'display', x: '60%', y: '58%', r: -6 },
-    { text: 'RAG', hue: 'red', font: 'display', x: '52%', y: '76%', r: 4, wideOnly: true },
-  ] as { text: string; hue: Hue; font: 'marker' | 'display'; x: string; y: string; r: number; wideOnly?: boolean }[],
+    { text: 'LOST 12–4 TO GREPTILE.\nPUBLISHED IT.', hue: 'lime', font: 'display', x: '43%', y: '3%', r: -5, wideOnly: true, href: '#story-tracehound' },
+    { text: 'OPEN TO SDE-1 ROLES', hue: 'cyan', font: 'display', x: '60%', y: '5%', r: 3, onPolaroid: true },
+    { text: 'NAVI MUMBAI → ANYWHERE', hue: 'pink', font: 'display', x: '-10%', y: '72%', r: -9, onPolaroid: true },
+    { text: 'SET LOCAL enable_seqscan = off', hue: 'red', font: 'mono', x: '46%', y: '36%', r: 4, wideOnly: true },
+  ] as HeroSticker[],
   stats: [
-    { value: 5, suffix: '', label: 'Projects built and shipped', hue: 'red' },
+    { value: 3, suffix: '', label: 'Apps live in production', hue: 'red' },
     { value: 4, suffix: '', label: 'Engineers led at InteleCorp', hue: 'orange' },
-    { value: 100, suffix: '+', label: 'Applications before I built a tracker', hue: 'green' },
-    { value: 2, suffix: '', label: 'Apps live on sunnybagal.com', hue: 'cyan' },
+    { value: 29, suffix: '', label: 'PRs in my blind code-review benchmark', hue: 'green' },
+    { value: 238, suffix: '', label: 'of 4,094 · HackerRank Orchestrate', hue: 'cyan' },
   ] as { value: number; suffix: string; label: string; hue: Hue }[],
   tape: [
-    'Backend',
+    'TraceHound',
+    'AI code review',
+    'Blind benchmarks',
     'Raw WebSockets',
+    'Op-log undo',
     'Hybrid retrieval',
-    'Canvas 2D',
+    'pgvector',
+    'BullMQ',
     'Geospatial',
+    'Canvas 2D',
     'Drizzle',
-    'ML compression',
-    'Code review',
   ],
 };
 
@@ -133,7 +149,7 @@ export const about = {
     'Canvas 2D',
     'Custom RAG pipelines',
     'Hybrid retrieval',
-    'Drizzle over Prisma',
+    'Drizzle',
     'Leading small teams',
   ],
   note: {
@@ -172,7 +188,7 @@ export const trajectory = {
       bullets: [
         ['Led a team of ', b('4 engineers'), ' for ', b('4 months'), '.'],
         ['Built ', b('GeoGrid'), ', a geospatial lead-generation platform.'],
-        ['Lesson: ', PLACEHOLDER('the lesson you took from leading the team')],
+        // TODO: 'Lesson: …' the lesson you took from leading the team
       ],
     },
     {
@@ -206,15 +222,15 @@ export const trajectory = {
     {
       side: 'B2',
       name: 'TraceHound',
-      role: 'Repo graph → PR reviewer',
-      when: 'Pivoted',
+      role: 'AI pull-request reviewer',
+      when: 'Live',
       tune: trackPieces.B2,
       cardTitle: 'TraceHound',
-      cardMeta: 'Side project · Pivoted',
+      cardMeta: 'Side project · Live',
       bullets: [
         ['Started as a ', b('repo graph plus repair agent'), '.'],
         ['On ', b('day 5'), ' I found CodeRabbit and Greptile already covered most of it.'],
-        ['Finished it anyway, then pivoted it into a ', b('PR reviewer scored on a public code-review benchmark'), '.'],
+        ['Kept going. On ', b('day 8'), ' I pivoted it into an AI PR reviewer, then ', b('tested it blind against both'), ' and published the result, loss included.'],
       ],
     },
     {
@@ -227,7 +243,7 @@ export const trajectory = {
       cardMeta: 'Research',
       bullets: [
         ['Research into ', b('machine-learned image compression'), '.'],
-        ['Result: ', PLACEHOLDER('what the research found')],
+        // TODO: 'Result: …' what the research found
       ],
     },
     {
@@ -241,7 +257,7 @@ export const trajectory = {
       bullets: [
         ['Sent ', b('100–130 applications in 2–3 weeks'), ' with no tracker.'],
         ['Around ', b('30 rejections'), ' later, I built a tracker from my Gmail.'],
-        ['Lesson: ', PLACEHOLDER('the lesson from the application sprint')],
+        // TODO: 'Lesson: …' the lesson from the application sprint
       ],
     },
   ] as Track[],
@@ -289,12 +305,12 @@ export const portfolio = {
     },
     {
       id: 'tracehound',
-      kicker: 'Repo graph · Agents',
+      kicker: 'AI code review · Blind benchmark',
       tune: projectPieces.tracehound,
       overlay: 'PR Reviewer',
       title: 'TraceHound',
-      meta: 'Pivoted · GitHub',
-      href: 'https://github.com/SunnyBagal',
+      meta: 'Live · tracehound-tau.vercel.app',
+      href: 'https://tracehound-tau.vercel.app',
       frame: 'orange',
       tilt: -1.5,
     },
@@ -309,7 +325,7 @@ export interface Sticker {
   readonly hue: Hue;
   readonly shape: 'rect' | 'pill' | 'circle';
   readonly font: 'display' | 'marker';
-  /** Position in % of the board, rotation in degrees. */
+  /** Position in % of the board, rotation in degrees. Anything that would hang off the edge is pulled back in. */
   readonly x: number;
   readonly y: number;
   readonly r: number;
@@ -320,26 +336,50 @@ export const skills = {
   intro: 'Every sticker is a skill. Drag them, rearrange them, stick them wherever you like.',
   reset: 'Re-stick',
   stickers: [
-    { text: 'Backend engineering', hue: 'lime', shape: 'rect', font: 'display', x: 2, y: 14, r: -6 },
-    { text: 'Raw WebSockets', hue: 'cyan', shape: 'pill', font: 'display', x: 22, y: 6, r: 5 },
-    { text: 'Hybrid retrieval', hue: 'pink', shape: 'circle', font: 'display', x: 41, y: 8, r: 0 },
-    { text: '• Going one level down', hue: 'paper', shape: 'rect', font: 'marker', x: 55, y: 1, r: 8, w: 230 },
-    { text: 'Canvas 2D', hue: 'green', shape: 'rect', font: 'display', x: 83, y: 16, r: -3 },
-    { text: 'Drizzle ORM', hue: 'red', shape: 'pill', font: 'display', x: 5, y: 40, r: 4 },
-    { text: '• Custom RAG', hue: 'orange', shape: 'rect', font: 'marker', x: 22, y: 36, r: -9 },
-    { text: 'Real-time sync', hue: 'cyan', shape: 'circle', font: 'display', x: 42, y: 39, r: 0 },
-    { text: 'Geospatial platforms', hue: 'paper', shape: 'rect', font: 'display', x: 56, y: 37, r: -2 },
-    { text: 'Leading small teams', hue: 'lime', shape: 'pill', font: 'display', x: 77, y: 44, r: 10 },
-    { text: '• Repo graphs', hue: 'pink', shape: 'rect', font: 'marker', x: 2, y: 66, r: -4, w: 220 },
-    { text: 'ML image compression', hue: 'lime', shape: 'circle', font: 'display', x: 24, y: 64, r: 0 },
-    { text: 'Code review agents', hue: 'red', shape: 'rect', font: 'display', x: 37, y: 76, r: -5 },
-    { text: 'Shipping anyway', hue: 'green', shape: 'pill', font: 'display', x: 56, y: 63, r: 3 },
-    { text: '• Building my own tools', hue: 'cyan', shape: 'rect', font: 'marker', x: 72, y: 73, r: -6, w: 240 },
-  ] as Sticker[],
-  /** Two stickers that have "fallen off" to the bottom edge, like the original. */
-  fallen: [
-    { text: 'Lower-level tools', hue: 'green', shape: 'rect', font: 'display', x: 12, y: 97, r: 3 },
-    { text: 'Benchmarks', hue: 'pink', shape: 'pill', font: 'display', x: 76, y: 96, r: -4 },
+    { text: 'Backend engineering', hue: 'lime', shape: 'rect', font: 'display', x: 0.8, y: 6.3, r: -6 },
+    { text: 'TypeScript', hue: 'cyan', shape: 'rect', font: 'display', x: 20.1, y: 8, r: -4 },
+    { text: 'Node.js', hue: 'green', shape: 'pill', font: 'display', x: 32, y: 5.3, r: 5 },
+    { text: 'Raw WebSockets', hue: 'cyan', shape: 'pill', font: 'display', x: 41.6, y: 8.7, r: 5 },
+    { text: 'PostgreSQL', hue: 'paper', shape: 'rect', font: 'display', x: 58, y: 7, r: 3 },
+    { text: 'Redis', hue: 'red', shape: 'pill', font: 'display', x: 70.6, y: 4.8, r: -6 },
+    { text: 'Hybrid retrieval', hue: 'pink', shape: 'circle', font: 'display', x: 78.5, y: 2.3, r: 0 },
+    { text: 'BullMQ', hue: 'orange', shape: 'pill', font: 'display', x: 89.3, y: 5.8, r: 6 },
+    { text: 'pgvector', hue: 'lime', shape: 'pill', font: 'display', x: 0.8, y: 23.6, r: -3 },
+    { text: '• Going one level down', hue: 'paper', shape: 'rect', font: 'marker', x: 13.7, y: 20.1, r: 8, w: 230 },
+    { text: 'Python', hue: 'orange', shape: 'rect', font: 'display', x: 37.1, y: 24.3, r: 4 },
+    { text: 'SQL', hue: 'pink', shape: 'circle', font: 'display', x: 48.5, y: 17.4, r: -5 },
+    { text: 'Canvas 2D', hue: 'green', shape: 'rect', font: 'display', x: 61.3, y: 20.4, r: -3 },
+    { text: 'JavaScript', hue: 'lime', shape: 'rect', font: 'display', x: 74.8, y: 23.1, r: 3 },
+    { text: 'Express', hue: 'paper', shape: 'pill', font: 'display', x: 88.9, y: 21.4, r: -4 },
+    { text: 'Drizzle ORM', hue: 'red', shape: 'pill', font: 'display', x: 0.8, y: 39.2, r: 4 },
+    { text: 'Bun', hue: 'pink', shape: 'pill', font: 'display', x: 13.3, y: 36.5, r: 7 },
+    { text: 'REST APIs', hue: 'cyan', shape: 'rect', font: 'display', x: 19.5, y: 39.9, r: -3 },
+    { text: '• Custom RAG', hue: 'orange', shape: 'rect', font: 'marker', x: 29.8, y: 38.2, r: -9 },
+    { text: 'SSE', hue: 'green', shape: 'pill', font: 'display', x: 45.2, y: 36, r: -7 },
+    { text: 'OAuth 2.0', hue: 'red', shape: 'rect', font: 'display', x: 51.1, y: 38.7, r: 4 },
+    { text: 'Real-time sync', hue: 'cyan', shape: 'circle', font: 'display', x: 61.5, y: 31.9, r: 0 },
+    { text: 'Full-text search', hue: 'green', shape: 'rect', font: 'display', x: 71.7, y: 37.5, r: -4 },
+    { text: 'MongoDB', hue: 'lime', shape: 'pill', font: 'display', x: 87.9, y: 39.2, r: 5 },
+    { text: 'Geospatial platforms', hue: 'paper', shape: 'rect', font: 'display', x: 0.8, y: 55.5, r: -2 },
+    { text: '• Embeddings', hue: 'paper', shape: 'rect', font: 'marker', x: 24, y: 53.8, r: -5 },
+    { text: 'LLM APIs', hue: 'pink', shape: 'pill', font: 'display', x: 41.5, y: 51.6, r: 4 },
+    { text: 'Leading small teams', hue: 'lime', shape: 'pill', font: 'display', x: 54.2, y: 54.3, r: 10 },
+    { text: 'Docker', hue: 'cyan', shape: 'pill', font: 'display', x: 76.3, y: 52.6, r: -5 },
+    { text: 'AWS', hue: 'orange', shape: 'circle', font: 'display', x: 88.1, y: 48, r: 4 },
+    { text: '• Repo graphs', hue: 'pink', shape: 'rect', font: 'marker', x: 0.8, y: 67.7, r: -4, w: 220 },
+    { text: 'GitHub Actions', hue: 'paper', shape: 'rect', font: 'display', x: 21.2, y: 71.1, r: 3 },
+    { text: 'ML image compression', hue: 'lime', shape: 'circle', font: 'display', x: 36.3, y: 64.2, r: 0 },
+    { text: 'Linux', hue: 'green', shape: 'pill', font: 'display', x: 47.1, y: 67.2, r: -6 },
+    { text: 'Code review agents', hue: 'red', shape: 'rect', font: 'display', x: 55.2, y: 69.9, r: -5 },
+    { text: 'Vitest', hue: 'lime', shape: 'pill', font: 'display', x: 73.9, y: 68.2, r: 6 },
+    { text: 'Shipping anyway', hue: 'green', shape: 'pill', font: 'display', x: 82.5, y: 68.7, r: 3 },
+    { text: '• Load testing', hue: 'cyan', shape: 'rect', font: 'marker', x: 0.8, y: 83.3, r: 4 },
+    { text: '• Building my own tools', hue: 'cyan', shape: 'rect', font: 'marker', x: 16.6, y: 85.8, r: -6, w: 240 },
+    { text: 'React', hue: 'cyan', shape: 'circle', font: 'display', x: 38.6, y: 79, r: -3 },
+    { text: 'Lower-level tools', hue: 'green', shape: 'rect', font: 'display', x: 49, y: 82.8, r: 3 },
+    { text: 'Next.js', hue: 'paper', shape: 'pill', font: 'display', x: 66.7, y: 85.5, r: 5 },
+    { text: 'Benchmarks', hue: 'pink', shape: 'pill', font: 'display', x: 75.7, y: 83.8, r: -4 },
+    { text: 'Tailwind', hue: 'pink', shape: 'rect', font: 'display', x: 88.5, y: 84.3, r: -4 },
   ] as Sticker[],
 };
 
@@ -382,7 +422,8 @@ export const education = {
       tune: recordPieces.LEAD,
       title: 'Leading four engineers',
       where: 'InteleCorp Software India',
-      body: ['Four months as Technical Head, building GeoGrid with a team of four. ', PLACEHOLDER('what leading taught you')],
+      // TODO: add what leading taught you
+      body: 'Four months as Technical Head, building GeoGrid with a team of four.',
       hue: 'pink',
       ink: 'ink',
       pattern: 'stripes',
@@ -426,7 +467,8 @@ export const education = {
       tune: recordPieces.ML,
       title: 'ML image compression',
       where: 'NeuralCompress',
-      body: ['Research into machine-learned image compression. ', PLACEHOLDER('what you studied or found')],
+      // TODO: add what you studied or found
+      body: 'Research into machine-learned image compression.',
       hue: 'green',
       ink: 'ink',
       pattern: 'dots',
@@ -446,52 +488,104 @@ export const education = {
 };
 
 export interface Single {
+  /** Opens at #story-<slug>. */
+  readonly slug: string;
   readonly side: string;
   readonly cover: 'pink' | 'lime' | 'cyan';
-  readonly art: 'inbox' | 'hound' | 'wave';
+  readonly art: 'hound' | 'plan' | 'replay';
   readonly meta: string;
   readonly title: string;
   readonly blurb: Rich;
   readonly tags: readonly string[];
-  readonly href?: string;
+  readonly notes: readonly string[];
+  readonly links: readonly Link[];
   readonly tune: Piece;
 }
 
 export const stories = {
-  intro: 'Three stories from building things. Three singles, side A.',
+  intro: 'Three times the plan broke. Side A.',
+  read: 'Read liner notes',
   more: 'More on GitHub',
   singles: [
     {
+      slug: 'tracehound',
       side: 'Side A · 1',
-      cover: 'pink',
-      art: 'inbox',
-      meta: 'Story · Job hunt',
-      tune: singlePieces[0]!,
-      title: '100+ applications, no tracker. So I built one from my Gmail.',
-      blurb: '100–130 applications in 2–3 weeks, about 30 rejections, and no way to tell which was which.',
-      tags: ['job-hunt', 'tooling', 'gmail'],
-    },
-    {
-      side: 'Side A · 2',
       cover: 'lime',
       art: 'hound',
       meta: 'Story · TraceHound',
-      tune: singlePieces[1]!,
-      title: 'Day 5: CodeRabbit and Greptile already did it. I finished anyway.',
-      blurb: 'Then I pivoted it into a PR reviewer scored on a public code-review benchmark.',
-      tags: ['tracehound', 'pivot', 'code-review'],
+      tune: singlePieces.tracehound,
+      title: 'I lost 12–4 to Greptile. Then I published the scoreboard.',
+      blurb: '29 fresh PRs, 20 real bugs, one blind run. My AI reviewer caught 4. Greptile caught 12.',
+      tags: ['tracehound', 'benchmarks', 'ai-code-review'],
+      notes: [
+        'Five days into building an AI pull-request reviewer, I found out CodeRabbit and Greptile had already shipped the idea. I kept going, and on day 8 I pivoted to the one thing I could still do better than a pitch deck: measure honestly.',
+        'I built TraceHound by orchestrating coding agents rather than typing it myself. That’s exactly why I needed a judge that didn’t trust them.',
+        'The test: 29 fresh TypeScript PRs from Medusa, Payload, Twenty and BullMQ. 20 had a real bug that a later merged fix repaired. One 72-hour window, one run, every catch checked by hand, blind to which tool wrote the comment.',
+        'Result: Greptile 12/20, CodeRabbit 10/20, TraceHound 4/20. TraceHound was by far the quietest: 2 comments on the 9 bug-free PRs vs 13 and 15. But low noise only counts once you catch bugs.',
+        'What I took away: the repo graph I built first showed no measurable lift, and the final reviewer didn’t use it at all. Cost was never the constraint (~$0.06 per PR). Agents can build a product; only a blind benchmark tells you if it’s any good.',
+        'Greptile’s CEO followed me after I posted the result.',
+      ],
+      links: [
+        link('https://github.com/SunnyBagal/TraceHound/blob/main/docs/bench/ts-heldout.md', 'Benchmark write-up'),
+        link('https://github.com/SunnyBagal/TraceHound', 'Repo'),
+        // TODO: link to the X post
+      ],
     },
     {
+      slug: 'recall',
+      side: 'Side A · 2',
+      cover: 'pink',
+      art: 'plan',
+      meta: 'Story · Recall',
+      tune: singlePieces.recall,
+      title: 'Postgres had my index and refused to use it.',
+      blurb: 'The planner kept choosing a sequential scan over my vector index. One line fixed it, until it didn’t.',
+      tags: ['recall', 'postgres', 'pgvector'],
+      notes: [
+        'Recall is my RAG link organizer: pgvector + full-text hybrid search, a BullMQ ingestion pipeline, and streamed answers with citations.',
+        'Vector search was slow, and EXPLAIN showed why: at ~10k rows the planner’s cost model underestimated the HNSW index and picked a sequential scan.',
+        'I forced it with SET LOCAL enable_seqscan = off, scoped to the transaction so it can’t leak into other queries on a pooled connection.',
+        'Then I moved keyword search from ILIKE to tsvector/GIN. When I re-benchmarked, one override wasn’t enough anymore: bitmap scans and sorts had to be switched off too.',
+        'Lesson: a planner hint is a claim about today’s data. Mine had to be re-checked twice.',
+        // TODO: numbers, once speed and recall@10 have been re-measured together
+      ],
+      links: [link('https://recall.sunnybagal.com', 'Live'), link('https://github.com/SunnyBagal/Recall', 'Repo')],
+    },
+    {
+      slug: 'linea',
       side: 'Side A · 3',
       cover: 'cyan',
-      art: 'wave',
-      meta: 'Campaign pitch · Wispr Flow India',
-      tune: singlePieces[2]!,
-      title: 'Keep talking. Send the text.',
-      blurb: 'People hate receiving 4-minute voice notes. Flow turns your voice note into the text you should’ve sent.',
-      tags: ['campaign', 'wispr-flow', 'india'],
+      art: 'replay',
+      meta: 'Story · Linea',
+      tune: singlePieces.linea,
+      title: 'I built a time machine. It trapped my users.',
+      blurb: 'Linea’s time-travel replay worked every time I tried it. The first people I shared it with got stuck inside it.',
+      tags: ['linea', 'realtime', 'websockets'],
+      notes: [
+        'Linea is a multiplayer whiteboard built on an append-only op log. Every stroke gets a per-room sequence number, undo is just another op (the inverse) sent like any other, and time travel is replaying a prefix of the log.',
+        'Hydration started out quadratic. Folding the log once made it linear.',
+        'I shared it, and people liked it. Then they hit the bug I never had: enter time travel, canvas clicks do nothing, and the only way out is a menu. They also asked for live cursors with names and editable shapes, things I hadn’t thought to build.',
+        'Lesson: I’d tested the feature; they tested the way out of it.',
+      ],
+      links: [link('https://linea.sunnybagal.com', 'Live'), link('https://github.com/SunnyBagal/Linea', 'Repo')],
     },
   ] as Single[],
+  sideB: {
+    heading: 'Side B',
+    rows: [
+      {
+        label: 'Story · GeoGrid',
+        title: 'The Google Maps key never came.',
+        blurb: 'Led a 4-engineer intern team building geospatial lead-gen on OpenStreetMap, with recursive grid subdivision to get past per-query result caps.',
+      },
+      {
+        label: 'Story · Job hunt',
+        title: '100+ applications, no tracker.',
+        blurb: 'I applied first and organised later, so I built a tracker from my own Gmail: company, role, portal, reply, status.',
+      },
+      { label: 'Story · HackerRank Orchestrate', title: '24 hours, solo, AI agents.', blurb: 'Finished 238th of 4,094.' },
+    ],
+  },
 };
 
 export const contact = {

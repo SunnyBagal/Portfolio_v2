@@ -2,23 +2,25 @@ import { skills, type Sticker } from '../content';
 import { h, heading, icon } from '../ui/dom';
 
 /** On narrow screens the board is taller, so the layout is re-flowed into fewer columns. */
-function mobilePos(i: number, total: number) {
-  const cols = 2;
+function reflow(i: number, total: number, cols: number) {
   const rows = Math.ceil(total / cols);
-  const col = i % cols;
   const row = Math.floor(i / cols);
-  return { x: 3 + col * 48 + (row % 2 ? 4 : 0), y: 2 + (row / rows) * 90 };
+  return { x: 1 + (i % cols) * (98 / cols) + (row % 2 ? 2 : 0), y: 1 + (row / rows) * 98 };
 }
 
 export function skillsSection() {
   const board = h('div.board', { 'aria-label': 'Skills board, drag stickers to rearrange' });
   let z = 10;
+  // Stickers someone has moved stay where they were put when the window changes.
+  const moved = new Set<HTMLElement>();
 
   const place = (el: HTMLElement, s: Sticker, i: number) => {
-    const narrow = matchMedia('(max-width: 640px)').matches;
-    const pos = narrow ? mobilePos(i, skills.stickers.length) : s;
-    el.style.left = `${pos.x}%`;
-    el.style.top = `${pos.y}%`;
+    const cols = matchMedia('(max-width: 640px)').matches ? 2 : matchMedia('(max-width: 960px)').matches ? 4 : 0;
+    const pos = cols ? reflow(i, skills.stickers.length, cols) : s;
+    // Pulled back inside the board if it would hang off the edge. Unmeasured until it's on the page.
+    const within = (pct: number, size: number, own: number) => (size ? Math.max(0, Math.min((pct / 100) * size, size - own)) / size : pct / 100) * 100;
+    el.style.left = `${within(pos.x, board.clientWidth, el.offsetWidth)}%`;
+    el.style.top = `${within(pos.y, board.clientHeight, el.offsetHeight)}%`;
     el.style.transform = `rotate(${s.r}deg)`;
   };
 
@@ -50,8 +52,9 @@ export function skillsSection() {
       el.style.transform = `rotate(${rot}deg) scale(1.08)`;
 
       const move = (ev: PointerEvent) => {
-        const x = Math.min(Math.max(left + ev.clientX - startX, -20), rect.width - el.offsetWidth + 20);
-        const y = Math.min(Math.max(top + ev.clientY - startY, -20), rect.height - el.offsetHeight + 20);
+        moved.add(el);
+        const x = Math.min(Math.max(left + ev.clientX - startX, 0), rect.width - el.offsetWidth);
+        const y = Math.min(Math.max(top + ev.clientY - startY, 0), rect.height - el.offsetHeight);
         el.style.left = `${(x / rect.width) * 100}%`;
         el.style.top = `${(y / rect.height) * 100}%`;
       };
@@ -70,22 +73,13 @@ export function skillsSection() {
   }
 
   const reset = h('button.btn.ghost.small.board-reset', { type: 'button' }, icon('shuffle'), skills.reset);
-  reset.addEventListener('click', () => els.forEach((el, i) => place(el, skills.stickers[i]!, i)));
-
-  let wasNarrow = matchMedia('(max-width: 640px)').matches;
-  addEventListener('resize', () => {
-    const narrow = matchMedia('(max-width: 640px)').matches;
-    if (narrow !== wasNarrow) els.forEach((el, i) => place(el, skills.stickers[i]!, i));
-    wasNarrow = narrow;
+  const settle = () => els.forEach((el, i) => moved.has(el) || place(el, skills.stickers[i]!, i));
+  reset.addEventListener('click', () => {
+    moved.clear();
+    settle();
   });
-
-  const fallen = skills.fallen.map((s) =>
-    h(
-      `div.sticker.fallen.hue-${s.hue}.shape-${s.shape}.font-${s.font}` as 'div',
-      { style: `left:${s.x}%;transform:rotate(${s.r}deg);min-height:0;padding:6px 14px`, 'aria-hidden': 'true' },
-      s.text,
-    ),
-  );
+  // main.ts also fires this once the fonts are in and the stickers have their real widths.
+  addEventListener('resize', settle);
 
   return h(
     'section.sec.skills',
@@ -96,6 +90,5 @@ export function skillsSection() {
       h('div.sec-head', {}, h('div', {}, heading('Key skills', 'Skills'), h('p', {}, skills.intro)), reset),
       board,
     ),
-    ...fallen,
   );
 }

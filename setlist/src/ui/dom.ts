@@ -32,9 +32,6 @@ export function svg(markup: string): SVGSVGElement {
 function inline(piece: Inline): Node {
   if (typeof piece === 'string') return document.createTextNode(piece);
   if ('strong' in piece) return h('strong', {}, piece.strong);
-  if ('placeholder' in piece) {
-    return h('span.ph', { title: 'Placeholder: replace in src/content.ts' }, `PLACEHOLDER: ${piece.placeholder}`);
-  }
   const external = !piece.href.startsWith('mailto:');
   return h('a', { href: piece.href, target: external ? '_blank' : undefined, rel: external ? 'noopener' : undefined }, piece.text);
 }
@@ -71,6 +68,7 @@ export const icons = {
     '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z" fill="currentColor"/><path d="m23 9-6 6m0-6 6 6"/></svg>',
   speakerOn:
     '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+  close: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>',
   pause: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>',
   play: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg>',
   menu: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',

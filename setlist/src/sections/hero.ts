@@ -62,7 +62,7 @@ export function heroSection() {
     {},
     h(
       'div.name-tag',
-      { role: 'img', 'aria-label': `Hey yo, they call me ${person.handle}` },
+      { role: 'img', 'aria-label': `${hero.greeting}, ${hero.callMe} ${person.handle}` },
       h('div.hey', {}, hero.greeting),
       h('div.call', {}, hero.callMe),
       h('div.name', {}, person.handle),
@@ -83,18 +83,17 @@ export function heroSection() {
       {},
       h('a.btn', { href: `mailto:${person.email}` }, icon('mail'), person.email),
       h('a.btn.green', { href: person.github, target: '_blank', rel: 'noopener' }, icon('github'), 'GitHub'),
+      person.showResume && h('a.btn.ghost.small', { href: person.resume, target: '_blank', rel: 'noopener' }, icon('download'), 'Resume'),
+      h('a.btn.cyan', { href: hero.story.href }, hero.story.text, icon('arrow')),
     ),
   );
 
-  const grid = h('div.hero-grid', {}, left, h('div', {}, photo()));
+  const polaroid = photo();
+  const grid = h('div.hero-grid', {}, left, h('div', {}, polaroid));
   for (const s of hero.stickers) {
-    grid.append(
-      h(
-        `div.hero-sticker.hue-${s.hue}${s.font === 'marker' ? '.marker' : ''}${s.wideOnly ? '.wide-only' : ''}` as 'div',
-        { style: `left:${s.x};top:${s.y};transform:rotate(${s.r}deg)`, 'aria-hidden': 'true' },
-        s.text,
-      ),
-    );
+    const cls = `hero-sticker.hue-${s.hue}${s.font === 'display' ? '' : `.${s.font}`}${s.wideOnly ? '.wide-only' : ''}`;
+    const style = `left:${s.x};top:${s.y};transform:rotate(${s.r}deg)`;
+    (s.onPolaroid ? polaroid : grid).append(s.href ? h(`a.${cls}` as 'a', { href: s.href, style }, s.text) : h(`div.${cls}` as 'div', { style, 'aria-hidden': 'true' }, s.text));
   }
 
   return h(

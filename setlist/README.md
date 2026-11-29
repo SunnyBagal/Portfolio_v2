@@ -21,12 +21,12 @@ Stack: Vite 8.3.5, TypeScript 5.9.3, Playwright 1.64.1 for screenshots. There's 
 
 | Original (ES) | Here | What it does |
 | --- | --- | --- |
-| La previa | The Preview | "HEY YO they call me" name tag, polaroid, LED stat counters, lime marquee tape, paper card + pink note |
+| La previa | The Preview | "HELLO my name is" name tag, polaroid, LED stat counters, lime marquee tape, paper card + pink note |
 | Trayectoria | Trajectory | Turntable spins at 33⅓, the tonearm drops on play, click a track to swap the label and liner notes |
 | Portafolio | Portfolio | Taped polaroids on a procedural brick wall, white logo tape marquee |
 | Competencias clave | Key skills | Drag stickers anywhere, "Re-stick" springs them back |
 | Formación | Education | Pull a record from the crate, Previous / Next through the card |
-| Artículos | Stories | Album sleeves with the disc sliding out on hover |
+| Artículos | Stories | Album sleeves with the disc sliding out on hover. Each opens its liner notes in a dialog, linkable as `#story-<slug>`; Side B is a plain list |
 | Contacto | Contact | Graffiti wall: 9 cans, 5 nozzles, size, pressure, drips / anti-drip, undo, clear, PNG export |
 
 Also: sticky stacked sections (each one slides over the last), the "Now playing" pill with scroll progress, active-section nav underline and back-to-top.
@@ -51,16 +51,13 @@ They're played by a step sequencer in [`src/ui/synth.ts`](src/ui/synth.ts), whic
 - **Project polaroids:** play on hover or focus.
 - **Crate:** a record plays once you pull one, while the crate is on screen.
 - **Priority:** a disc plays over its section's tune and hands back to it when you let go.
-- **Singles:** play on hover or focus; tap to toggle on touch screens.
+- **Singles:** play on hover or focus, and while their liner notes are open.
 - **Now playing:** the pill shows the tune's name.
 - **Muting:** sound is off until the speaker button is pressed or a disc is clicked. If you mute on purpose it stays muted.
 
 ## Content
 
-All copy is in [`src/content.ts`](src/content.ts). Anything wrapped in `PLACEHOLDER()` renders with a dashed underline. These are still open:
-
-- Lessons for the InteleCorp internship and the application sprint; the NeuralCompress result.
-- Links for the three stories. Until a story has an `href`, its card isn't clickable.
+All copy is in [`src/content.ts`](src/content.ts). Unfinished lines are `TODO` comments there and render nothing. The Resume buttons (hero and contact) open `public/Sunny_Bagal_Resume.pdf` and are behind `person.showResume`.
 
 ## Changes from the original
 

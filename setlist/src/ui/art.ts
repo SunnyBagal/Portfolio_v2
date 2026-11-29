@@ -14,7 +14,7 @@ const C = {
 
 /** Shown in the hero polaroid until public/sunny.jpg exists. */
 export const photoPlaceholder = `
-<svg viewBox="0 0 340 368" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Photo placeholder">
+<svg viewBox="0 0 340 368" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Photo">
   <defs>
     <linearGradient id="pp-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcdcd6"/><stop offset="1" stop-color="#a9a9a2"/></linearGradient>
     <linearGradient id="pp-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2c31"/><stop offset="1" stop-color="#16171a"/></linearGradient>
@@ -33,38 +33,33 @@ export const photoPlaceholder = `
   <circle cx="186" cy="150" r="56" fill="#24252a"/>
   <path d="M70 368c4-92 52-138 116-138s112 46 116 138Z" fill="url(#pp-body)"/>
   <path d="M150 238l36 52 36-52" fill="none" stroke="#e8e5de" stroke-width="10"/>
-  <rect x="58" y="300" width="224" height="40" rx="6" fill="#141416" opacity=".85"/>
-  <text x="170" y="318" text-anchor="middle" font-family="Archivo" font-weight="700" font-size="11" fill="${C.lime}">PLACEHOLDER</text>
-  <text x="170" y="332" text-anchor="middle" font-family="Archivo" font-size="10" fill="#ddd">drop your photo at public/sunny.jpg</text>
 </svg>`;
 
 /** Duotone, halftoned single covers. */
-export function coverArt(kind: 'inbox' | 'hound' | 'wave', hue: 'pink' | 'lime' | 'cyan') {
+export function coverArt(kind: 'hound' | 'plan' | 'replay', hue: 'pink' | 'lime' | 'cyan') {
   const bg = C[hue];
   const dark = hue === 'lime' ? '#5b6b07' : hue === 'pink' ? '#5c0634' : '#0b4d60';
   const id = `ht-${kind}`;
   const halftone = `<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.6" fill="${dark}" opacity=".55"/></pattern>`;
+  const big = (text: string, size: number, y: number) => `<text x="236" y="${y}" text-anchor="end" font-family="Bakbak One" font-size="${size}" fill="${dark}">${text}</text>`;
   let shapes = '';
-  if (kind === 'inbox') {
-    // A tower of unopened envelopes.
-    shapes = Array.from({ length: 9 }, (_, i) => {
-      const y = 200 - i * 20;
-      const x = 52 + (i % 3) * 8 - (i % 2) * 6;
-      const r = (i % 2 ? 4 : -3) + i * 0.5;
-      return `<g transform="rotate(${r} ${x + 70} ${y + 22})"><rect x="${x}" y="${y}" width="140" height="44" fill="${dark}" opacity=".85"/><path d="M${x} ${y}l70 26 70-26" fill="none" stroke="${bg}" stroke-width="3"/></g>`;
-    }).join('') + `<text x="236" y="44" text-anchor="end" font-family="Bakbak One" font-size="30" fill="${dark}">100+</text>`;
-  } else if (kind === 'hound') {
+  if (kind === 'hound') {
     // A nose on a trail of nodes.
     shapes = `<path d="M30 210c50-10 60-60 110-60s60 40 110 30" fill="none" stroke="${dark}" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>
       ${[[40, 208], [100, 160], [160, 152], [215, 178]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${dark}"/>`).join('')}
-      <circle cx="128" cy="96" r="44" fill="${dark}"/><circle cx="128" cy="96" r="14" fill="${bg}"/>
-      <text x="236" y="52" text-anchor="end" font-family="Bakbak One" font-size="40" fill="${dark}">DAY 5</text>`;
+      <circle cx="128" cy="104" r="42" fill="${dark}"/><circle cx="128" cy="104" r="13" fill="${bg}"/>${big('4 / 20', 40, 46)}`;
+  } else if (kind === 'plan') {
+    // A query plan: the planner took the left branch and struck out the index on the right.
+    const node = (x: number, y: number, w: number, text: string) =>
+      `<rect x="${x}" y="${y}" width="${w}" height="32" rx="5" fill="${dark}"/><text x="${x + w / 2}" y="${y + 21}" text-anchor="middle" font-family="Archivo" font-weight="700" font-size="13" fill="${bg}">${text}</text>`;
+    shapes = `<path d="M128 122v22M66 172v-14h124v14M128 144v14" fill="none" stroke="${dark}" stroke-width="5"/>
+      ${node(92, 92, 72, 'Limit')}${node(22, 172, 88, 'Seq Scan')}${node(142, 172, 96, 'HNSW index')}
+      <path d="M136 210 244 166" stroke="${bg}" stroke-width="11"/><path d="M136 210 244 166" stroke="${dark}" stroke-width="5"/>${big('SEQ SCAN', 38, 72)}`;
   } else {
-    // A long voice note collapsing into one line of text.
-    shapes = Array.from({ length: 26 }, (_, i) => {
-      const hgt = 10 + Math.abs(Math.sin(i * 1.7) * 70) + (i % 4) * 6;
-      return `<rect x="${24 + i * 8}" y="${110 - hgt / 2}" width="5" height="${hgt}" rx="2.5" fill="${dark}"/>`;
-    }).join('') + `<rect x="24" y="176" width="208" height="34" rx="17" fill="${dark}"/><text x="128" y="198" text-anchor="middle" font-family="Archivo" font-weight="700" font-size="12" fill="${bg}">Keep talking. Send the text.</text><text x="236" y="44" text-anchor="end" font-family="Bakbak One" font-size="20" fill="${dark}">4:00 → 1 LINE</text>`;
+    // A timeline scrubber, its playhead stuck halfway.
+    shapes = `${Array.from({ length: 11 }, (_, i) => `<rect x="${26 + i * 20}" y="${i % 5 ? 188 : 180}" width="4" height="${i % 5 ? 12 : 20}" fill="${dark}"/>`).join('')}
+      <rect x="24" y="152" width="208" height="14" rx="7" fill="${dark}" opacity=".45"/><rect x="24" y="152" width="104" height="14" rx="7" fill="${dark}"/>
+      <rect x="125" y="104" width="6" height="104" fill="${dark}"/><path d="M106 88h44v22l-22 20-22-20Z" fill="${dark}"/><rect x="119" y="95" width="6" height="18" fill="${bg}"/><rect x="131" y="95" width="6" height="18" fill="${bg}"/>${big('REPLAY', 40, 68)}`;
   }
   return `<svg viewBox="0 0 256 256" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${halftone}</defs><rect width="256" height="256" fill="${bg}"/><rect width="256" height="256" fill="url(#${id})"/>${shapes}</svg>`;
 }

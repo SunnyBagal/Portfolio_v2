@@ -416,11 +416,11 @@ export const recordPieces = {
   },
 } satisfies Record<string, Piece>;
 
-/** Stories: the three singles, in order. */
-export const singlePieces = [
-  // Applying, waiting, applying again: a tango, all tension and no resolution.
-  {
-    title: 'Applied (Pending)',
+/** Stories: the three singles, by slug. */
+export const singlePieces = {
+  // Arguing with the query planner: a tango, all tension and no resolution.
+  recall: {
+    title: 'Seq Scan',
     style: 'Tango',
     bpm: 120,
     steps: 4,
@@ -437,9 +437,9 @@ export const singlePieces = [
       { v: 'bandoneon', oct: -1, follow: true, p: '0+2+4! . . . . . 0+2+4 . 0+2+4! . . . . . . .', gate: 0.6, gain: 0.6 },
     ],
   },
-  // Day 5, bad news, finishing anyway: taiko, low brass and strings in seven.
-  {
-    title: 'Day 5',
+  // Bad news, then the blind test: taiko, low brass and strings in seven.
+  tracehound: {
+    title: 'Blind Test',
     style: 'Cinematic taiko',
     bpm: 126,
     steps: 4,
@@ -457,9 +457,9 @@ export const singlePieces = [
       { v: 'horns', oct: -1, follow: true, p: '0+4+7 _ _ _ _ _ _ _ _ _ _ _ _ _', room: 0.5, on: '00001111' },
     ],
   },
-  // A voice note that won't stop, in India: bhangra, dhol and tumbi.
-  {
-    title: 'Keep Talking',
+  // Round and round the same log: bhangra, dhol and tumbi.
+  linea: {
+    title: 'Replay',
     style: 'Bhangra',
     bpm: 104,
     steps: 6,
@@ -475,4 +475,4 @@ export const singlePieces = [
       { v: 'tumbi', oct: 2, p: '0! . . 0 . 0 2 . . 0 . . 3! . . 2 . 0 -1 . . 0 . . | 0! . . 0 . 0 4 . . 3 . . 2! . . 3 . 2 0 . . 0 . .', room: 0.15 },
     ],
   },
-] satisfies Piece[];
+} satisfies Record<string, Piece>;
