@@ -31,12 +31,12 @@ export function contactSection() {
       {},
       copy,
       h('a.btn.green', { href: person.github, target: '_blank', rel: 'noopener' }, icon('github'), person.githubLabel),
+      h('a.btn.cyan', { href: person.resume, target: '_blank', rel: 'noopener' }, icon('download'), 'Resume'),
     ),
     h(
       'div.contact-links',
       {},
       h('span.link-u', {}, icon('pin'), `${person.location} · open to Bangalore`),
-      h('span.link-u', {}, icon('download'), rich('span', [person.cv])),
     ),
   );
 

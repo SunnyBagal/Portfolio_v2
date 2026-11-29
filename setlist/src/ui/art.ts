@@ -38,67 +38,6 @@ export const photoPlaceholder = `
   <text x="170" y="332" text-anchor="middle" font-family="Archivo" font-size="10" fill="#ddd">drop your photo at public/sunny.jpg</text>
 </svg>`;
 
-/** Linea: a dark canvas with live strokes and two remote cursors. */
-const linea = `
-<svg viewBox="0 0 400 310" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <rect width="400" height="310" fill="#f5f4ef"/>
-  <g stroke="#e3e1da" stroke-width="1">${Array.from({ length: 20 }, (_, i) => `<path d="M${i * 20} 0v310"/>`).join('')}${Array.from({ length: 16 }, (_, i) => `<path d="M0 ${i * 20}h400"/>`).join('')}</g>
-  <rect x="0" y="0" width="400" height="34" fill="#141416"/>
-  <circle cx="18" cy="17" r="5" fill="${C.red}"/><circle cx="34" cy="17" r="5" fill="${C.orange}"/><circle cx="50" cy="17" r="5" fill="${C.green}"/>
-  <text x="200" y="22" text-anchor="middle" font-family="Archivo" font-weight="700" font-size="12" fill="#eee">linea.sunnybagal.com</text>
-  <path d="M40 210c30-90 80-120 120-80s40 90 90 40 60-110 110-70" fill="none" stroke="${C.pink}" stroke-width="7" stroke-linecap="round"/>
-  <path d="M60 120c40 10 70-20 110 0" fill="none" stroke="#2b6ef0" stroke-width="5" stroke-linecap="round"/>
-  <rect x="230" y="70" width="120" height="70" rx="6" fill="none" stroke="#141416" stroke-width="4"/>
-  <path d="M250 245l40-30 40 30" fill="none" stroke="${C.green}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <g transform="translate(168 150)"><path d="M0 0l14 34 5-14 14-5Z" fill="${C.pink}"/><rect x="18" y="28" width="38" height="16" rx="4" fill="${C.pink}"/><text x="37" y="40" text-anchor="middle" font-family="Archivo" font-weight="700" font-size="10" fill="#fff">you</text></g>
-  <g transform="translate(300 180)"><path d="M0 0l14 34 5-14 14-5Z" fill="#2b6ef0"/><rect x="18" y="28" width="44" height="16" rx="4" fill="#2b6ef0"/><text x="40" y="40" text-anchor="middle" font-family="Archivo" font-weight="700" font-size="10" fill="#fff">guest</text></g>
-</svg>`;
-
-/** Recall: a search box over ranked results with hybrid scores. */
-const recall = `
-<svg viewBox="0 0 400 310" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <rect width="400" height="310" fill="#101114"/>
-  <rect x="26" y="24" width="348" height="40" rx="10" fill="#1c1d22" stroke="#33343b"/>
-  <circle cx="48" cy="44" r="7" fill="none" stroke="${C.lime}" stroke-width="2.5"/><path d="M53 49l6 6" stroke="${C.lime}" stroke-width="2.5"/>
-  <text x="68" y="49" font-family="Archivo" font-size="13" fill="#cfcbc2">that article about websocket backpressure</text>
-  ${[0, 1, 2, 3]
-    .map((i) => {
-      const y = 82 + i * 54;
-      const bm = [0.92, 0.71, 0.58, 0.4][i]!;
-      const vec = [0.86, 0.8, 0.44, 0.52][i]!;
-      return `<rect x="26" y="${y}" width="348" height="44" rx="8" fill="${i === 0 ? '#1f2a12' : '#18191d'}" stroke="${i === 0 ? C.lime : '#2a2b31'}"/>
-      <rect x="40" y="${y + 12}" width="${150 - i * 16}" height="8" rx="4" fill="#d6d2c8"/>
-      <rect x="40" y="${y + 26}" width="${110 - i * 10}" height="6" rx="3" fill="#5c5a55"/>
-      <rect x="262" y="${y + 12}" width="${bm * 90}" height="7" rx="3.5" fill="${C.cyan}"/>
-      <rect x="262" y="${y + 25}" width="${vec * 90}" height="7" rx="3.5" fill="${C.pink}"/>`;
-    })
-    .join('')}
-  <text x="262" y="306" font-family="Archivo" font-weight="700" font-size="9" fill="${C.cyan}">BM25</text>
-  <text x="300" y="306" font-family="Archivo" font-weight="700" font-size="9" fill="${C.pink}">VECTOR</text>
-</svg>`;
-
-/** TraceHound: a repo graph with one flagged node and a review comment. */
-const tracehound = (() => {
-  const nodes: [number, number][] = [
-    [70, 70], [150, 50], [230, 80], [320, 60], [100, 150], [190, 140], [280, 150], [60, 230], [160, 220], [250, 230], [340, 210],
-  ];
-  const edges = [[0, 1], [1, 2], [2, 3], [0, 4], [1, 5], [2, 5], [2, 6], [3, 6], [4, 5], [4, 7], [5, 8], [5, 9], [6, 9], [6, 10], [7, 8], [8, 9]];
-  return `
-<svg viewBox="0 0 400 310" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <rect width="400" height="310" fill="#141416"/>
-  <g stroke="#3a3b42" stroke-width="2">${edges.map(([a, b]) => `<line x1="${nodes[a!]![0]}" y1="${nodes[a!]![1]}" x2="${nodes[b!]![0]}" y2="${nodes[b!]![1]}"/>`).join('')}</g>
-  <g stroke="${C.orange}" stroke-width="3"><line x1="190" y1="140" x2="250" y2="230"/><line x1="250" y1="230" x2="280" y2="150"/></g>
-  ${nodes.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i === 9 ? 13 : 9}" fill="${i === 9 ? C.red : i === 5 || i === 6 ? C.orange : '#d6d2c8'}" stroke="#141416" stroke-width="3"/>`).join('')}
-  <g transform="translate(206 14)">
-    <rect width="176" height="48" rx="8" fill="${C.paper}"/>
-    <text x="12" y="20" font-family="Bakbak One" font-size="11" fill="${C.red}">REVIEW · L42</text>
-    <text x="12" y="36" font-family="Archivo" font-size="10.5" fill="#333">null path reaches this call</text>
-  </g>
-</svg>`;
-})();
-
-export const projectArt = { linea, recall, tracehound };
-
 /** Duotone, halftoned single covers. */
 export function coverArt(kind: 'inbox' | 'hound' | 'wave', hue: 'pink' | 'lime' | 'cyan') {
   const bg = C[hue];

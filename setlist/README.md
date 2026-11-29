@@ -15,7 +15,7 @@ npm run build        # type-check + production build into dist/
 npm run screenshots  # build, then save desktop (1440×900) and phone (390×844) shots to screenshots/
 ```
 
-Stack: Vite 8.3.5, TypeScript 5.9.3, Playwright 1.64.1 for screenshots. There's no UI framework and no image assets. The bricks, record art, covers and spray cans are all generated in code, and all sound is synthesized with Web Audio.
+Stack: Vite 8.3.5, TypeScript 5.9.3, Playwright 1.64.1 for screenshots. There's no UI framework. The bricks, record art, covers and spray cans are generated in code, the project polaroids are real screenshots (`public/projects/`), and all sound is synthesized with Web Audio.
 
 ## Sections
 
@@ -59,16 +59,15 @@ They're played by a step sequencer in [`src/ui/synth.ts`](src/ui/synth.ts), whic
 
 All copy is in [`src/content.ts`](src/content.ts). Anything wrapped in `PLACEHOLDER()` renders with a dashed underline. These are still open:
 
-- CV PDF link.
 - Lessons for the InteleCorp internship and the application sprint; the NeuralCompress result.
 - Links for the three stories. Until a story has an `href`, its card isn't clickable.
 
 ## Changes from the original
 
-- WhatsApp buttons became GitHub, and Medium became GitHub. There's no phone number.
+- WhatsApp buttons became GitHub, and Medium became GitHub.
 - The ES/EN switch was dropped because the site is English only.
 - The Awwwards "Nominee" side tab was dropped.
-- Behance shots and client logos became drawings of Linea, Recall and TraceHound, plus a wordmark strip of my own places and projects.
+- Behance shots and client logos became screenshots of Linea, Recall and TraceHound, plus a wordmark strip of my own places and projects.
 
 ## Known gaps
 

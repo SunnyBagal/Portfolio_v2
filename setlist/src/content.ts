@@ -51,8 +51,8 @@ export const person = {
   github: 'https://github.com/SunnyBagal',
   githubLabel: 'github.com/SunnyBagal',
   location: 'Navi Mumbai',
-  /** Leave as a placeholder until a CV PDF is dropped into public/. */
-  cv: PLACEHOLDER('link to your CV PDF'),
+  /** In public/. */
+  resume: '/Sunny_Bagal_Resume.pdf',
 };
 
 /** Each section's background tune, matched to what the section is about. */

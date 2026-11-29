@@ -1196,9 +1196,11 @@ main {
   overflow: hidden;
   background: #111;
 }
-.shot-art svg {
+.shot-art img {
+  display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 .shot-art::after {
   content: '';

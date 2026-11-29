@@ -1,8 +1,7 @@
 import { person, portfolio } from '../content';
-import { projectArt } from '../ui/art';
 import { sound } from '../ui/audio';
 import { brickTexture } from '../ui/bricks';
-import { h, heading, icon, rich, svg } from '../ui/dom';
+import { h, heading, icon, rich } from '../ui/dom';
 import { songFrom } from '../ui/music';
 
 const FRAME: Record<string, string> = {
@@ -25,7 +24,7 @@ export function portfolioSection() {
         h(
           'div.shot-art',
           {},
-          svg(projectArt[p.id]),
+          h('img', { src: `/projects/${p.id}.webp`, alt: `Screenshot of ${p.title}`, width: 960, height: 744, loading: 'lazy', decoding: 'async' }),
           h('div.over', {}, h('small', {}, p.kicker), h('b', {}, p.overlay)),
         ),
         h('span.btn.small.view-chip', {}, 'View project', icon('arrow')),
