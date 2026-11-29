@@ -51,8 +51,9 @@ export const person = {
   github: 'https://github.com/SunnyBagal',
   githubLabel: 'github.com/SunnyBagal',
   location: 'Navi Mumbai',
-  /** In public/. */
+  /** To publish: put a PDF without the phone number at public/Sunny_Bagal_Resume.pdf, then set showResume. */
   resume: '/Sunny_Bagal_Resume.pdf',
+  showResume: false,
 };
 
 /** Each section's background tune, matched to what the section is about. */
